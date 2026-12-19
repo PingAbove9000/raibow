@@ -231,15 +231,10 @@ button:focus-visible,[tabindex]:focus-visible{
 }
 .shot img,.shot .ph{position:absolute;inset:0;width:100%;height:100%}
 .shot img{object-fit:cover;display:block}
-.shot img.cover-art{width:105%;height:105%;left:-1.3%;top:-2.5%}
+.shot img.cover-art{width:190%;height:190%;left:-40%;top:-67%}
 .shot img.tall-art{object-fit:contain;background:#0eb5ef}
 .shot img.dark-art{filter:brightness(1.09) saturate(1.03)}
 .shot img.soft-art{filter:url(#clarity)}
-.caption b{overflow-wrap:anywhere;text-wrap:balance}
-@media (max-width:640px){
-  .caption{padding:12px 0 0;gap:8px}
-  .caption b{font-size:clamp(16px,4.6vw,20px)}
-}
 .shot.is-swap img,.shot.is-swap .ph{animation:swap .55s cubic-bezier(.2,.8,.25,1) both}
 @keyframes swap{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 .ph{
@@ -247,27 +242,6 @@ button:focus-visible,[tabindex]:focus-visible{
   padding:24px;text-align:center;color:#fff;
 }
 .ph svg{width:64px;height:64px;opacity:.9}
-.ph strong{
-  font-family:var(--font-display);
-  font-size:clamp(22px,3vw,34px);line-height:1.05;letter-spacing:-.02em;
-  text-shadow:0 2px 14px rgba(0,0,0,.25);
-}
-.ph span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-.caption{
-  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
-  padding:14px 4px 0;color:#fff2df;
-}
-.caption b{
-  font-family:var(--font-serif);font-style:italic;
-  font-size:clamp(19px,2vw,24px);font-weight:700;line-height:1.15;
-}
-.caption small{
-  flex:0 0 auto;
-  padding:4px 10px;border-radius:999px;
-  background:var(--orange);color:#fff;
-  font-size:12px;font-weight:800;letter-spacing:.08em;
-}
-
 @media (max-width:900px){
   .kino{grid-template-columns:1fr;gap:22px;padding-top:14px}
   .kino-copy{max-width:none;text-align:center}
@@ -346,10 +320,6 @@ button:focus-visible,[tabindex]:focus-visible{
       <div class="frame-wrap">
         <figure class="frame" style="margin:0">
           <div class="shot" id="shot" aria-live="polite"></div>
-          <figcaption class="caption">
-            <b id="filmTitle"></b>
-
-          </figcaption>
         </figure>
       </div>
     </section>
@@ -397,7 +367,6 @@ button:focus-visible,[tabindex]:focus-visible{
   const FILM_KEY = 'raduga-kino-film';
 
   const shot = document.getElementById('shot');
-  const titleEl = document.getElementById('filmTitle');
 
   // Для проверки: адрес с ?reset сбрасывает выпавший фильм на этом телефоне.
   if (new URLSearchParams(location.search).has('reset')) {
@@ -418,34 +387,32 @@ button:focus-visible,[tabindex]:focus-visible{
     return index;
   }
 
-  function placeholder(film, index) {
+  function placeholder(index) {
     const [a, b] = PALETTE[index % PALETTE.length];
     const ph = document.createElement('div');
     ph.className = 'ph';
     ph.style.background = `radial-gradient(120% 90% at 20% 10%, ${a}, ${b})`;
-    ph.innerHTML = CLAPPER + '<strong></strong><span>кадр скоро будет</span>';
-    ph.querySelector('strong').textContent = film.title;
+    ph.innerHTML = CLAPPER;
     ph.setAttribute('role', 'img');
-    ph.setAttribute('aria-label', film.title);
+    ph.setAttribute('aria-label', 'Постер не загрузился');
     return ph;
   }
 
   function show(index) {
     const film = BANK[index];
-    titleEl.textContent = film.title;
 
     const done = (node) => {
       shot.replaceChildren(node);
       shot.classList.add('is-swap');
     };
 
-    if (!film.file) { done(placeholder(film, index)); return; }
+    if (!film.file) { done(placeholder(index)); return; }
     const img = new Image();
-    img.alt = `Постер «${film.title}»`;
+    img.alt = 'Постер из подборки «Кино 2007»';
     img.className = film.style;
     img.style.objectPosition = '50% ' + film.top + '%';
     img.onload = () => done(img);
-    img.onerror = () => done(placeholder(film, index));
+    img.onerror = () => done(placeholder(index));
     img.src = film.file;
   }
 
